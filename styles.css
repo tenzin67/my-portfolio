@@ -1016,15 +1016,14 @@ body {
 
 .stack-point {
   font-size: 13px;
-  line-height: 20px;
+  line-height: 21px;
   color: var(--text-secondary);
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-75);
+  display: block;
 }
 
 .stack-point strong {
   color: var(--text-primary);
+  margin-right: 4px;
 }
 
 /* Narrative Section: A Village With No Country */
@@ -1903,7 +1902,7 @@ body {
   position: relative;
   overflow: hidden;
   min-height: 100vh;
-  padding: 112px 0 116px 0;
+  padding: 88px 0 96px 0;
   color: #fbfbf9;
   background: var(--seam-color);
   transition: color 0.6s ease;
@@ -1926,19 +1925,19 @@ body {
 
 .season-section::before {
   top: 0;
-  height: 190px;
-  background: linear-gradient(180deg, var(--seam-color) 0%, rgba(6, 9, 13, 0.72) 45%, transparent 100%);
+  height: 135px;
+  background: linear-gradient(180deg, var(--seam-color) 0%, rgba(6, 9, 13, 0.65) 45%, transparent 100%);
 }
 
 .season-section#spring-chapter::before {
-  height: 90px;
-  background: linear-gradient(180deg, rgba(6, 9, 13, 0.55) 0%, transparent 100%);
+  height: 85px;
+  background: linear-gradient(180deg, rgba(6, 9, 13, 0.52) 0%, transparent 100%);
 }
 
 .season-section::after {
   bottom: 0;
-  height: 210px;
-  background: linear-gradient(0deg, var(--seam-color) 0%, rgba(6, 9, 13, 0.78) 45%, transparent 100%);
+  height: 150px;
+  background: linear-gradient(0deg, var(--seam-color) 0%, rgba(6, 9, 13, 0.7) 45%, transparent 100%);
 }
 
 .backdrop,
@@ -2169,9 +2168,9 @@ body {
   max-width: 640px;
   font-size: 17px;
   line-height: 1.55;
-  color: rgba(240, 242, 243, 0.92);
+  color: rgba(244, 246, 248, 0.96);
   margin: 0;
-  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8), 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .text-motion-word,
@@ -2183,22 +2182,75 @@ body {
   white-space: nowrap;
 }
 
-/* Frosted dark scrim for cards sitting on top of seasonal photos */
+/* Frosted dark scrim for cards & headers sitting on top of seasonal photos */
 .season-section .project-card,
 .season-section .stack-card,
 .season-section .faq-card,
 .season-section .glass-panel-card,
 .season-section .narrative-section,
 .season-section .contact-section {
-  background: rgba(14, 17, 21, 0.78);
+  background: rgba(14, 17, 21, 0.8);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
-.season-section .section-header,
+.season-section .proof-strip {
+  align-items: start;
+}
+
+.season-section .projects-grid {
+  margin-bottom: 0;
+}
+
+.season-section .section-header {
+  position: relative;
+  background: rgba(10, 14, 19, 0.62);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin-bottom: var(--space-400);
+}
+
+.season-section .section-eyebrow {
+  color: var(--season-accent);
+}
+
+.season-section .section-desc {
+  color: rgba(236, 240, 244, 0.9);
+}
+
+.season-section .btn-ghost {
+  background: rgba(12, 16, 22, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.season-section .btn-ghost:hover {
+  background: rgba(20, 26, 34, 0.92);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
 .season-section .filter-bar {
   position: relative;
+}
+
+.season-section .filter-btn {
+  background: rgba(12, 16, 22, 0.74);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(240, 242, 245, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.season-section .filter-btn.active {
+  background: #ffffff;
+  color: #000000;
+  border-color: #ffffff;
 }
 
 /* Window Focus / Peek Mode — fades cards so user can interact with full glass */
