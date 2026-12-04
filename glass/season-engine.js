@@ -1,5 +1,6 @@
 import { config, seasons } from './config.js';
 import { Glass } from './Glass.js';
+import { SpringPetals } from './spring-petals.js';
 
 function splitGraphemes(el, text) {
   const segmenter =
@@ -104,18 +105,28 @@ function initFourSeasonSections() {
     const resetBtn = sec.querySelector('[data-season-reset]');
     const windowToggle = sec.querySelector('[data-toggle-window]');
 
-    if (!sceneCfg) return;
+    if (!sceneCfg || !pane) return;
 
     let isVisible = seasonKey === 'spring'; // First section visible on load
     let glass = null;
+    let petals = null;
+
+    if (seasonKey === 'spring') {
+      const petalsCanvas = sec.querySelector('.spring-petals-canvas');
+      if (petalsCanvas) {
+        petals = new SpringPetals(sec, petalsCanvas, pane);
+        petals.setPaused(globalPaused || !isVisible);
+      }
+    }
 
     const syncPause = () => {
       const shouldPause = globalPaused || !isVisible;
       sec.setAttribute('data-motion', String(!shouldPause));
       glass?.setPaused(shouldPause);
+      petals?.setPaused(shouldPause);
     };
 
-    if (canvas && pane && sceneCfg.surface) {
+    if (canvas && sceneCfg.surface) {
       try {
         glass = new Glass(
           canvas,
@@ -144,6 +155,7 @@ function initFourSeasonSections() {
       syncPause,
       setVisible: (v) => {
         isVisible = v;
+        petals?.setVisible(v);
         syncPause();
       },
     });
