@@ -1955,7 +1955,8 @@ body {
 }
 
 .spring-petals-canvas,
-.autumn-leaves-canvas {
+.autumn-leaves-canvas,
+.winter-snow-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
