@@ -85,7 +85,7 @@ function animateTextMotion(paused) {
 
 const SEASON_SCENES = {
   spring: { imageUrl: './assets/spring.jpg', surface: null, waterStart: 0.56, anchor: 0.5 },
-  summer: { imageUrl: './assets/summer.jpg', surface: 'rain', waterStart: 0.99, anchor: 0.5 },
+  summer: { imageUrl: './assets/summer.jpg', surface: null, waterStart: 0.99, anchor: 0.5 },
   autumn: { imageUrl: './assets/autumn.jpg', surface: null, waterStart: 0.54, anchor: 0.5 },
   winter: { imageUrl: './assets/winter.jpg', surface: null, waterStart: 0.99, anchor: 0.5 },
 };
