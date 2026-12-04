@@ -1,6 +1,7 @@
 import { config, seasons } from './config.js';
 import { Glass } from './Glass.js';
 import { SpringPetals } from './spring-petals.js';
+import { AutumnLeaves } from './autumn-leaves.js';
 
 function splitGraphemes(el, text) {
   const segmenter =
@@ -84,7 +85,7 @@ function animateTextMotion(paused) {
 const SEASON_SCENES = {
   spring: { imageUrl: './assets/spring.jpg', surface: null, waterStart: 0.56, anchor: 0.5 },
   summer: { imageUrl: './assets/summer.jpg', surface: 'rain', waterStart: 0.99, anchor: 0.5 },
-  autumn: { imageUrl: './assets/autumn.jpg', surface: 'dust', waterStart: 0.54, anchor: 0.5 },
+  autumn: { imageUrl: './assets/autumn.jpg', surface: null, waterStart: 0.54, anchor: 0.5 },
   winter: { imageUrl: './assets/winter.jpg', surface: 'frost', waterStart: 0.99, anchor: 0.5 },
 };
 
@@ -115,6 +116,12 @@ function initFourSeasonSections() {
       const petalsCanvas = sec.querySelector('.spring-petals-canvas');
       if (petalsCanvas) {
         petals = new SpringPetals(sec, petalsCanvas, pane);
+        petals.setPaused(globalPaused || !isVisible);
+      }
+    } else if (seasonKey === 'autumn') {
+      const leavesCanvas = sec.querySelector('.autumn-leaves-canvas');
+      if (leavesCanvas) {
+        petals = new AutumnLeaves(sec, leavesCanvas, pane);
         petals.setPaused(globalPaused || !isVisible);
       }
     }

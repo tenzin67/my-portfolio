@@ -1954,7 +1954,8 @@ body {
   z-index: 2;
 }
 
-.spring-petals-canvas {
+.spring-petals-canvas,
+.autumn-leaves-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
