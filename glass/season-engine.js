@@ -195,7 +195,9 @@ function initFourSeasonSections() {
     }
   });
 
-  // Pause off-screen WebGL 2 sections cleanly for 60fps performance
+  // Pause off-screen WebGL 2 / canvas sections & cross-fade seamlessly
+  const jumpButtons = Array.from(document.querySelectorAll('[data-jump-season]'));
+
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -203,6 +205,8 @@ function initFourSeasonSections() {
         if (record) {
           record.setVisible(entry.isIntersecting);
         }
+        entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+
         if (entry.isIntersecting) {
           const seasonKey = entry.target.getAttribute('data-season');
           const meta = seasons[seasonKey];
@@ -210,6 +214,10 @@ function initFourSeasonSections() {
             document.documentElement.setAttribute('data-season', seasonKey);
             document.documentElement.style.setProperty('--season-accent', meta.accent);
           }
+          const id = entry.target.getAttribute('id');
+          jumpButtons.forEach((btn) => {
+            btn.classList.toggle('active', btn.getAttribute('data-jump-season') === id);
+          });
         }
       });
     },
@@ -218,13 +226,39 @@ function initFourSeasonSections() {
 
   sections.forEach((sec) => observer.observe(sec));
 
+  // Subtle scroll-linked parallax depth across seasonal backdrops
+  let parallaxRaf = 0;
+  const updateParallax = () => {
+    parallaxRaf = 0;
+    if (globalPaused) return;
+    const vh = window.innerHeight || 900;
+    sections.forEach((sec) => {
+      const rect = sec.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > vh) return;
+      const centerProgress = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh + rect.height);
+      const shift = Math.max(-28, Math.min(28, centerProgress * -44));
+      sec.style.setProperty('--bg-shift', `${shift.toFixed(1)}px`);
+    });
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!parallaxRaf && !globalPaused) {
+        parallaxRaf = requestAnimationFrame(updateParallax);
+      }
+    },
+    { passive: true }
+  );
+  updateParallax();
+
   media.addEventListener('change', (e) => {
     globalPaused = !config.motion || e.matches;
     instances.forEach((rec) => rec.syncPause());
   });
 
   // Season quick-jump nav pills in the header/hero
-  document.querySelectorAll('[data-jump-season]').forEach((btn) => {
+  jumpButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-jump-season');
       document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });

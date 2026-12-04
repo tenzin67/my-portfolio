@@ -1895,21 +1895,50 @@ body {
    FOUR SEASONS WEBGL 2 CHAPTER ARCHITECTURE
    ========================================================================== */
 :root {
-  --season-accent: #4ADE80;
+  --season-accent: #F472B6;
+  --seam-color: #06090d;
 }
 
 .season-section {
   position: relative;
   overflow: hidden;
   min-height: 100vh;
-  padding: 96px 0 84px 0;
+  padding: 112px 0 116px 0;
   color: #fbfbf9;
-  background: #0d141a;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--seam-color);
+  transition: color 0.6s ease;
 }
 
 .season-section#spring-chapter {
   padding-top: 108px;
+}
+
+/* Seamless top & bottom atmospheric edge dissolves between seasons */
+.season-section::before,
+.season-section::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.season-section::before {
+  top: 0;
+  height: 190px;
+  background: linear-gradient(180deg, var(--seam-color) 0%, rgba(6, 9, 13, 0.72) 45%, transparent 100%);
+}
+
+.season-section#spring-chapter::before {
+  height: 90px;
+  background: linear-gradient(180deg, rgba(6, 9, 13, 0.55) 0%, transparent 100%);
+}
+
+.season-section::after {
+  bottom: 0;
+  height: 210px;
+  background: linear-gradient(0deg, var(--seam-color) 0%, rgba(6, 9, 13, 0.78) 45%, transparent 100%);
 }
 
 .backdrop,
@@ -1923,14 +1952,17 @@ body {
 }
 
 .backdrop {
-  background: #0f161d var(--scene) var(--anchor) center / cover no-repeat;
+  background: var(--seam-color) var(--scene) var(--anchor) center / cover no-repeat;
   z-index: 0;
+  transform: scale(1.06) translate3d(0, var(--bg-shift, 0px), 0);
+  will-change: transform;
+  transition: filter 0.8s ease;
 }
 
 .glass-canvas {
   opacity: 0;
   z-index: 1;
-  transition: opacity 0.45s ease;
+  transition: opacity 0.6s ease;
 }
 
 .glass-canvas[data-ready="true"] {
@@ -1942,9 +1974,9 @@ body {
   z-index: 1;
   background: linear-gradient(
     180deg,
-    rgba(6, 10, 14, 0.56) 0%,
-    rgba(8, 13, 18, 0.42) 42%,
-    rgba(5, 8, 12, 0.82) 100%
+    rgba(6, 10, 14, 0.38) 0%,
+    rgba(8, 13, 18, 0.34) 48%,
+    rgba(6, 9, 13, 0.56) 100%
   );
 }
 
@@ -1963,6 +1995,14 @@ body {
   height: 100%;
   pointer-events: none;
   z-index: 3;
+  opacity: 0;
+  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.season-section.is-in-view .spring-petals-canvas,
+.season-section.is-in-view .autumn-leaves-canvas,
+.season-section.is-in-view .winter-snow-canvas {
+  opacity: 1;
 }
 
 [data-static="true"] .pane {

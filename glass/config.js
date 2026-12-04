@@ -26,25 +26,25 @@ export const seasons = {
   spring: {
     label: 'Spring',
     surface: 'mist',
-    hint: 'Morning mountain mist · Drag to wipe clear paths',
-    accent: '#4ADE80',
+    hint: 'Peach blossom breeze · Drag to swirl petals',
+    accent: '#F472B6',
   },
   summer: {
     label: 'Summer',
     surface: 'rain',
-    hint: 'Monsoon rain · Drag to wipe drops aside',
-    accent: '#38BDF8',
+    hint: 'Golden wildflower meadow',
+    accent: '#FACC15',
   },
   autumn: {
     label: 'Autumn',
     surface: 'dust',
-    hint: 'Dry autumn haze · Trails stay until reset',
+    hint: 'Golden maple breeze · Drag to swirl leaves',
     accent: '#D4AF37',
   },
   winter: {
     label: 'Winter',
     surface: 'frost',
-    hint: 'Alpine frost · Press and hold to thaw',
-    accent: '#9568F9',
+    hint: 'Alpine snowfall · Drag to swirl snow',
+    accent: '#E0F2FE',
   },
 };
