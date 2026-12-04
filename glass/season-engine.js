@@ -82,7 +82,7 @@ function animateTextMotion(paused) {
 }
 
 const SEASON_SCENES = {
-  spring: { imageUrl: './assets/spring.jpg', surface: 'mist', waterStart: 0.56, anchor: 0.5 },
+  spring: { imageUrl: './assets/spring.jpg', surface: null, waterStart: 0.56, anchor: 0.5 },
   summer: { imageUrl: './assets/summer.jpg', surface: 'rain', waterStart: 0.99, anchor: 0.5 },
   autumn: { imageUrl: './assets/autumn.jpg', surface: 'dust', waterStart: 0.54, anchor: 0.5 },
   winter: { imageUrl: './assets/winter.jpg', surface: 'frost', waterStart: 0.99, anchor: 0.5 },
@@ -105,7 +105,7 @@ function initFourSeasonSections() {
     const resetBtn = sec.querySelector('[data-season-reset]');
     const windowToggle = sec.querySelector('[data-toggle-window]');
 
-    if (!sceneCfg || !canvas || !pane) return;
+    if (!sceneCfg || !pane) return;
 
     let isVisible = seasonKey === 'spring'; // First section visible on load
     let glass = null;
@@ -126,47 +126,39 @@ function initFourSeasonSections() {
       petals?.setPaused(shouldPause);
     };
 
-    try {
-      glass = new Glass(
-        canvas,
-        pane,
-        sceneCfg.surface,
-        globalPaused || !isVisible,
-        () => {
-          sec.setAttribute('data-static', 'false');
-          canvas.setAttribute('data-ready', 'true');
-        },
-        () => {
-          sec.setAttribute('data-static', 'true');
-          canvas.setAttribute('data-ready', 'false');
-        },
-        sceneCfg
-      );
-      instances.set(sec, {
-        glass,
-        syncPause,
-        setVisible: (v) => {
-          isVisible = v;
-          petals?.setVisible(v);
-          syncPause();
-        },
-      });
-    } catch (err) {
-      sec.setAttribute('data-static', 'true');
-      canvas.setAttribute('data-ready', 'false');
-      if (petals) {
-        instances.set(sec, {
-          glass: null,
-          syncPause,
-          setVisible: (v) => {
-            isVisible = v;
-            petals.setVisible(v);
-            syncPause();
+    if (canvas && sceneCfg.surface) {
+      try {
+        glass = new Glass(
+          canvas,
+          pane,
+          sceneCfg.surface,
+          globalPaused || !isVisible,
+          () => {
+            sec.setAttribute('data-static', 'false');
+            canvas.setAttribute('data-ready', 'true');
           },
-        });
+          () => {
+            sec.setAttribute('data-static', 'true');
+            canvas.setAttribute('data-ready', 'false');
+          },
+          sceneCfg
+        );
+      } catch (err) {
+        sec.setAttribute('data-static', 'true');
+        canvas.setAttribute('data-ready', 'false');
+        console.warn(`Glass renderer unavailable for ${seasonKey}`, err);
       }
-      console.warn(`Glass renderer unavailable for ${seasonKey}`, err);
     }
+
+    instances.set(sec, {
+      glass,
+      syncPause,
+      setVisible: (v) => {
+        isVisible = v;
+        petals?.setVisible(v);
+        syncPause();
+      },
+    });
 
     if (resetBtn) {
       resetBtn.addEventListener('click', (e) => {
@@ -176,13 +168,14 @@ function initFourSeasonSections() {
     }
 
     if (windowToggle) {
+      const defaultLabel = windowToggle.querySelector('.window-toggle-label')?.textContent || 'Focus Glass';
       windowToggle.addEventListener('click', (e) => {
         e.stopPropagation();
         const isPeeking = sec.classList.toggle('window-peek');
         windowToggle.setAttribute('aria-pressed', String(isPeeking));
         const label = windowToggle.querySelector('.window-toggle-label');
         if (label) {
-          label.textContent = isPeeking ? 'Show Content' : 'Focus Glass';
+          label.textContent = isPeeking ? 'Show Content' : defaultLabel;
         }
       });
     }
