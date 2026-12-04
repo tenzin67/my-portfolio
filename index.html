@@ -130,13 +130,23 @@
     </div>
   </header>
 
-  <!-- CHAPTER I: SPRING (Peach Blossom Breeze) — Identity & Overview -->
-  <section id="spring-chapter" class="season-section glass-app" data-season="spring" data-state="clear" data-motion="true" data-static="false" style="--scene: url('./assets/spring.jpg'); --anchor: 50%;" aria-labelledby="hero-title">
-    <div class="backdrop" aria-hidden="true"></div>
-    <div class="grading" aria-hidden="true"></div>
-    <div class="pane" aria-hidden="true"></div>
-    <canvas class="spring-petals-canvas" aria-hidden="true"></canvas>
+  <!-- FIXED FOUR SEASONS CROSS-DISSOLVE STAGE -->
+  <div id="season-stage" class="season-stage" aria-hidden="true">
+    <div class="season-layer is-active" data-season="spring" style="--scene: url('./assets/spring.jpg');">
+      <canvas class="spring-petals-canvas"></canvas>
+    </div>
+    <div class="season-layer" data-season="summer" style="--scene: url('./assets/summer.jpg');"></div>
+    <div class="season-layer" data-season="autumn" style="--scene: url('./assets/autumn.jpg');">
+      <canvas class="autumn-leaves-canvas"></canvas>
+    </div>
+    <div class="season-layer" data-season="winter" style="--scene: url('./assets/winter.jpg');">
+      <canvas class="winter-snow-canvas"></canvas>
+    </div>
+    <div class="season-stage-scrim"></div>
+  </div>
 
+  <!-- CHAPTER I: SPRING — Identity & Overview -->
+  <section id="spring-chapter" class="season-section" data-season="spring" aria-labelledby="hero-title">
     <div class="season-content layout-container">
       <div class="season-hero-body">
         <div class="hero-pill-badge season-pill-badge">
@@ -219,11 +229,8 @@
   <!-- Main Content Container -->
   <main id="main-content">
 
-    <!-- CHAPTER II: SUMMER (Golden Wildflower Meadow) — Featured Projects -->
-    <section id="summer-chapter" class="season-section" data-season="summer" data-state="clear" data-motion="true" style="--scene: url('./assets/summer.jpg'); --anchor: 50%;" aria-labelledby="work-title">
-      <div class="backdrop" aria-hidden="true"></div>
-      <div class="grading" aria-hidden="true"></div>
-
+    <!-- CHAPTER II: SUMMER — Featured Projects -->
+    <section id="summer-chapter" class="season-section" data-season="summer" aria-labelledby="work-title">
       <div class="season-content layout-container">
         <div id="work" class="scroll-reveal">
       <div class="section-header">
@@ -541,13 +548,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER III: AUTUMN (Golden Maple & Lakeside Bench) — Technical Stack -->
-    <section id="autumn-chapter" class="season-section" data-season="autumn" data-state="clear" data-motion="true" data-static="false" style="--scene: url('./assets/autumn.jpg'); --anchor: 50%;" aria-labelledby="stack-title">
-      <div class="backdrop" aria-hidden="true"></div>
-      <div class="grading" aria-hidden="true"></div>
-      <div class="pane" aria-hidden="true"></div>
-      <canvas class="autumn-leaves-canvas" aria-hidden="true"></canvas>
-
+    <!-- CHAPTER III: AUTUMN — Technical Stack -->
+    <section id="autumn-chapter" class="season-section" data-season="autumn" aria-labelledby="stack-title">
       <div class="season-content layout-container">
         <div id="stack" class="tech-stack-section scroll-reveal">
       <div class="section-header">
@@ -706,13 +708,8 @@
       </div>
     </section>
 
-    <!-- CHAPTER IV: WINTER (Snowy Pines & Frosted Branches) — Story, FAQ & Contact -->
-    <section id="winter-chapter" class="season-section" data-season="winter" data-state="clear" data-motion="true" data-static="false" style="--scene: url('./assets/winter.jpg'); --anchor: 50%;" aria-labelledby="narrative-heading">
-      <div class="backdrop" aria-hidden="true"></div>
-      <div class="grading" aria-hidden="true"></div>
-      <div class="pane" aria-hidden="true"></div>
-      <canvas class="winter-snow-canvas" aria-hidden="true"></canvas>
-
+    <!-- CHAPTER IV: WINTER — Story, FAQ & Contact -->
+    <section id="winter-chapter" class="season-section" data-season="winter" aria-labelledby="narrative-heading">
       <div class="season-content layout-container">
         <div id="narrative" class="narrative-section scroll-reveal">
       <div class="narrative-prose">

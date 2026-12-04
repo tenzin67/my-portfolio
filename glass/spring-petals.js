@@ -32,9 +32,9 @@ export class SpringPetals {
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(section);
 
-    pane.addEventListener('pointermove', this.onMove, opts);
-    pane.addEventListener('pointerdown', this.onTap, opts);
-    pane.addEventListener('pointerleave', () => {
+    window.addEventListener('pointermove', this.onMove, { ...opts, passive: true });
+    window.addEventListener('pointerdown', this.onTap, opts);
+    document.addEventListener('pointerleave', () => {
       this.pointer.active = false;
     }, opts);
 
@@ -121,9 +121,9 @@ export class SpringPetals {
   }
 
   onMove = (e) => {
-    const rect = this.section.getBoundingClientRect();
-    const nx = e.clientX - rect.left;
-    const ny = e.clientY - rect.top;
+    if (!this.visible) return;
+    const nx = e.clientX;
+    const ny = e.clientY;
     if (this.pointer.active) {
       this.pointer.vx = Math.max(-350, Math.min(350, (nx - this.pointer.x) * 18));
       this.pointer.vy = Math.max(-350, Math.min(350, (ny - this.pointer.y) * 18));
@@ -134,10 +134,9 @@ export class SpringPetals {
   };
 
   onTap = (e) => {
-    const rect = this.section.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    this.burstAt(x, y, 26);
+    if (!this.visible) return;
+    if (e.target && e.target.closest('a, button, input, select, .project-card, .stack-card, .faq-card, .modal-overlay')) return;
+    this.burstAt(e.clientX, e.clientY, 26);
   };
 
   schedule() {

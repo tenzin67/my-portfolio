@@ -1,5 +1,4 @@
 import { config, seasons } from './config.js';
-import { Glass } from './Glass.js';
 import { SpringPetals } from './spring-petals.js';
 import { AutumnLeaves } from './autumn-leaves.js';
 import { WinterSnow } from './winter-snow.js';
@@ -83,204 +82,107 @@ function animateTextMotion(paused) {
   }
 }
 
-const SEASON_SCENES = {
-  spring: { imageUrl: './assets/spring.jpg', surface: null, waterStart: 0.56, anchor: 0.5 },
-  summer: { imageUrl: './assets/summer.jpg', surface: null, waterStart: 0.99, anchor: 0.5 },
-  autumn: { imageUrl: './assets/autumn.jpg', surface: null, waterStart: 0.54, anchor: 0.5 },
-  winter: { imageUrl: './assets/winter.jpg', surface: null, waterStart: 0.99, anchor: 0.5 },
-};
-
-function initFourSeasonSections() {
+function initFourSeasonScrollStage() {
+  const stage = document.getElementById('season-stage');
   const sections = Array.from(document.querySelectorAll('.season-section[data-season]'));
-  if (!sections.length) return;
-
-  const media = matchMedia('(prefers-reduced-motion: reduce)');
-  let globalPaused = !config.motion || media.matches;
-  const instances = new Map();
-
-  // Mount a WebGL 2 Glass instance per seasonal section
-  sections.forEach((sec) => {
-    const seasonKey = sec.getAttribute('data-season');
-    const sceneCfg = SEASON_SCENES[seasonKey];
-    const canvas = sec.querySelector('.glass-canvas');
-    const pane = sec.querySelector('.pane');
-    const resetBtn = sec.querySelector('[data-season-reset]');
-    const windowToggle = sec.querySelector('[data-toggle-window]');
-
-    if (!sceneCfg || !pane) return;
-
-    let isVisible = seasonKey === 'spring'; // First section visible on load
-    let glass = null;
-    let petals = null;
-
-    if (seasonKey === 'spring') {
-      const petalsCanvas = sec.querySelector('.spring-petals-canvas');
-      if (petalsCanvas) {
-        petals = new SpringPetals(sec, petalsCanvas, pane);
-        petals.setPaused(globalPaused || !isVisible);
-      }
-    } else if (seasonKey === 'autumn') {
-      const leavesCanvas = sec.querySelector('.autumn-leaves-canvas');
-      if (leavesCanvas) {
-        petals = new AutumnLeaves(sec, leavesCanvas, pane);
-        petals.setPaused(globalPaused || !isVisible);
-      }
-    } else if (seasonKey === 'winter') {
-      const snowCanvas = sec.querySelector('.winter-snow-canvas');
-      if (snowCanvas) {
-        petals = new WinterSnow(sec, snowCanvas, pane);
-        petals.setPaused(globalPaused || !isVisible);
-      }
-    }
-
-    const syncPause = () => {
-      const shouldPause = globalPaused || !isVisible;
-      sec.setAttribute('data-motion', String(!shouldPause));
-      glass?.setPaused(shouldPause);
-      petals?.setPaused(shouldPause);
-    };
-
-    if (canvas && sceneCfg.surface) {
-      try {
-        glass = new Glass(
-          canvas,
-          pane,
-          sceneCfg.surface,
-          globalPaused || !isVisible,
-          () => {
-            sec.setAttribute('data-static', 'false');
-            canvas.setAttribute('data-ready', 'true');
-          },
-          () => {
-            sec.setAttribute('data-static', 'true');
-            canvas.setAttribute('data-ready', 'false');
-          },
-          sceneCfg
-        );
-      } catch (err) {
-        sec.setAttribute('data-static', 'true');
-        canvas.setAttribute('data-ready', 'false');
-        console.warn(`Glass renderer unavailable for ${seasonKey}`, err);
-      }
-    }
-
-    instances.set(sec, {
-      glass,
-      syncPause,
-      setVisible: (v) => {
-        isVisible = v;
-        petals?.setVisible(v);
-        syncPause();
-      },
-    });
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        glass?.reset();
-      });
-    }
-
-    if (windowToggle) {
-      const defaultLabel = windowToggle.querySelector('.window-toggle-label')?.textContent || 'Focus Glass';
-      windowToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isPeeking = sec.classList.toggle('window-peek');
-        windowToggle.setAttribute('aria-pressed', String(isPeeking));
-        const label = windowToggle.querySelector('.window-toggle-label');
-        if (label) {
-          label.textContent = isPeeking ? 'Show Content' : defaultLabel;
-        }
-      });
-    }
-  });
-
-  // Pause off-screen WebGL 2 / canvas sections & cross-fade seamlessly
-  const jumpButtons = Array.from(document.querySelectorAll('[data-jump-season]'));
+  const layers = Array.from(document.querySelectorAll('.season-layer[data-season]'));
   const scrollPill = document.getElementById('season-scroll-pill');
   const scrollLabel = document.getElementById('season-scroll-label');
 
-  function setActiveSeason(seasonKey, sectionId) {
+  if (!stage || !sections.length || !layers.length) return;
+
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  let globalPaused = !config.motion || media.matches;
+
+  // Mount particle engines on their fixed stage layers
+  const particleEngines = {};
+
+  const springLayer = stage.querySelector('.season-layer[data-season="spring"]');
+  const springCanvas = springLayer?.querySelector('.spring-petals-canvas');
+  if (springLayer && springCanvas) {
+    particleEngines.spring = new SpringPetals(springLayer, springCanvas, window);
+  }
+
+  const autumnLayer = stage.querySelector('.season-layer[data-season="autumn"]');
+  const autumnCanvas = autumnLayer?.querySelector('.autumn-leaves-canvas');
+  if (autumnLayer && autumnCanvas) {
+    particleEngines.autumn = new AutumnLeaves(autumnLayer, autumnCanvas, window);
+  }
+
+  const winterLayer = stage.querySelector('.season-layer[data-season="winter"]');
+  const winterCanvas = winterLayer?.querySelector('.winter-snow-canvas');
+  if (winterLayer && winterCanvas) {
+    particleEngines.winter = new WinterSnow(winterLayer, winterCanvas, window);
+  }
+
+  let currentSeason = 'spring';
+
+  function activateSeason(seasonKey) {
+    if (!seasons[seasonKey]) return;
+    currentSeason = seasonKey;
     const meta = seasons[seasonKey];
-    if (!meta) return;
+
+    layers.forEach((layer) => {
+      const isMatch = layer.getAttribute('data-season') === seasonKey;
+      layer.classList.toggle('is-active', isMatch);
+    });
+
+    Object.entries(particleEngines).forEach(([key, engine]) => {
+      const isMatch = key === seasonKey;
+      engine.setVisible(isMatch);
+      engine.setPaused(globalPaused || !isMatch);
+    });
+
     document.documentElement.setAttribute('data-season', seasonKey);
     document.documentElement.style.setProperty('--season-accent', meta.accent);
     if (scrollPill) scrollPill.setAttribute('data-season', seasonKey);
     if (scrollLabel) scrollLabel.textContent = meta.label;
-    jumpButtons.forEach((btn) => {
-      btn.classList.toggle('active', btn.getAttribute('data-jump-season') === sectionId);
-    });
   }
 
-  // Visibility observer for particle/shader playback
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        const record = instances.get(entry.target);
-        if (record) {
-          record.setVisible(entry.isIntersecting);
-        }
-        entry.target.classList.toggle('is-in-view', entry.isIntersecting);
-      });
-    },
-    { threshold: 0.08 }
-  );
+  // Initialize with ONLY Spring visible at top of page
+  activateSeason('spring');
 
-  // Centered scroll observer for accurate season indicator pill updates
-  const activeSeasonObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const seasonKey = entry.target.getAttribute('data-season');
-          const id = entry.target.getAttribute('id');
-          setActiveSeason(seasonKey, id);
-        }
-      });
-    },
-    { rootMargin: '-38% 0px -38% 0px' }
-  );
-
-  sections.forEach((sec) => {
-    observer.observe(sec);
-    activeSeasonObserver.observe(sec);
-  });
-
-  // Subtle scroll-linked parallax depth across seasonal backdrops
-  let parallaxRaf = 0;
-  const updateParallax = () => {
-    parallaxRaf = 0;
-    if (globalPaused) return;
+  // Scroll-driven season cross-dissolve based on viewport center
+  const updateSeasonFromScroll = () => {
     const vh = window.innerHeight || 900;
-    sections.forEach((sec) => {
+    const center = vh * 0.48;
+    let chosen = 'spring';
+
+    for (const sec of sections) {
       const rect = sec.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > vh) return;
-      const centerProgress = (rect.top + rect.height * 0.5 - vh * 0.5) / (vh + rect.height);
-      const shift = Math.max(-28, Math.min(28, centerProgress * -44));
-      sec.style.setProperty('--bg-shift', `${shift.toFixed(1)}px`);
-    });
+      if (rect.top <= center && rect.bottom >= center) {
+        chosen = sec.getAttribute('data-season') || 'spring';
+        break;
+      }
+    }
+
+    if (window.scrollY < 80) {
+      chosen = 'spring';
+    }
+
+    if (chosen !== currentSeason) {
+      activateSeason(chosen);
+    }
   };
 
+  let scrollRaf = 0;
   window.addEventListener(
     'scroll',
     () => {
-      if (!parallaxRaf && !globalPaused) {
-        parallaxRaf = requestAnimationFrame(updateParallax);
+      if (!scrollRaf) {
+        scrollRaf = requestAnimationFrame(() => {
+          scrollRaf = 0;
+          updateSeasonFromScroll();
+        });
       }
     },
     { passive: true }
   );
-  updateParallax();
 
   media.addEventListener('change', (e) => {
     globalPaused = !config.motion || e.matches;
-    instances.forEach((rec) => rec.syncPause());
-  });
-
-  // Season quick-jump nav pills in the header/hero
-  jumpButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-jump-season');
-      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+    Object.entries(particleEngines).forEach(([key, engine]) => {
+      engine.setPaused(globalPaused || key !== currentSeason);
     });
   });
 
@@ -288,7 +190,7 @@ function initFourSeasonSections() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initFourSeasonSections);
+  document.addEventListener('DOMContentLoaded', initFourSeasonScrollStage);
 } else {
-  initFourSeasonSections();
+  initFourSeasonScrollStage();
 }
