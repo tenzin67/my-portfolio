@@ -44,10 +44,12 @@ function program(gl) {
 }
 
 export class Glass {
-  constructor(canvas, pane, initialSurface, paused, ready, failed) {
+  constructor(canvas, pane, initialSurface, paused, ready, failed, sceneOptions = {}) {
     this.canvas = canvas;
     this.pane = pane;
     this.paused = paused;
+    this.anchor = sceneOptions.anchor ?? config.scene.anchor;
+    this.waterStart = sceneOptions.waterStart ?? config.scene.waterStart;
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
     if (!gl) throw new Error('WebGL 2 is unavailable');
     this.gl = gl;
@@ -59,7 +61,7 @@ export class Glass {
     this.maskBuffer = field();
     this.brushTip = field(100, 100);
     this.cleanTip = field(100, 100);
-    this.scene = new LakeScene();
+    this.scene = new LakeScene(sceneOptions.imageUrl ?? config.scene.image);
     this.sceneTime = 0;
     this.events = new AbortController();
     this.frame = 0;
@@ -123,7 +125,7 @@ export class Glass {
     gl.enableVertexAttribArray(position);
     gl.uniform4fv(this.locations.uDensity, this.density);
     gl.uniform1f(this.locations.uRefraction, config.rain.refraction);
-    gl.uniform1f(this.locations.uWaterStart, config.scene.waterStart);
+    gl.uniform1f(this.locations.uWaterStart, this.waterStart);
     this.createTip(this.brushTip.ctx, 0.54);
     this.createTip(this.cleanTip.ctx, 0.77);
 
@@ -186,7 +188,7 @@ export class Glass {
     const fit = (width / height) / (this.scene.poster.naturalWidth / this.scene.poster.naturalHeight);
     const cropX = Math.min(1, fit);
     const cropY = Math.min(1, 1 / fit);
-    const offsetX = (1 - cropX) * config.scene.anchor;
+    const offsetX = (1 - cropX) * this.anchor;
     this.scene.setView(offsetX, cropX);
     gl.uniform2f(this.locations.uCover, cropX, cropY);
     gl.uniform2f(this.locations.uOffset, offsetX, (1 - cropY) * 0.5);

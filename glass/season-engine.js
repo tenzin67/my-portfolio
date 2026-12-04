@@ -80,118 +80,125 @@ function animateTextMotion(paused) {
   }
 }
 
-function initFourSeasons() {
-  const app = document.getElementById('season-hero');
-  const canvas = document.getElementById('season-canvas');
-  const pane = document.getElementById('season-pane');
-  const hintEl = document.getElementById('season-hint');
-  const resetBtn = document.getElementById('season-reset-btn');
-  const seasonButtons = Array.from(document.querySelectorAll('.materials button[data-season]'));
+const SEASON_SCENES = {
+  spring: { imageUrl: './assets/spring.jpg', surface: 'mist', waterStart: 0.56, anchor: 0.5 },
+  summer: { imageUrl: './assets/summer.jpg', surface: 'rain', waterStart: 0.99, anchor: 0.5 },
+  autumn: { imageUrl: './assets/autumn.jpg', surface: 'dust', waterStart: 0.54, anchor: 0.5 },
+  winter: { imageUrl: './assets/winter.jpg', surface: 'frost', waterStart: 0.99, anchor: 0.5 },
+};
 
-  if (!app || !canvas || !pane) return;
+function initFourSeasonSections() {
+  const sections = Array.from(document.querySelectorAll('.season-section[data-season]'));
+  if (!sections.length) return;
 
-  let currentSeason = config.initial;
-  let fallback = false;
-  let glass = null;
   const media = matchMedia('(prefers-reduced-motion: reduce)');
-  let paused = !config.motion || media.matches;
+  let globalPaused = !config.motion || media.matches;
+  const instances = new Map();
 
-  function syncUI(seasonKey) {
-    const meta = seasons[seasonKey];
-    if (!meta) return;
-    currentSeason = seasonKey;
+  // Mount a WebGL 2 Glass instance per seasonal section
+  sections.forEach((sec) => {
+    const seasonKey = sec.getAttribute('data-season');
+    const sceneCfg = SEASON_SCENES[seasonKey];
+    const canvas = sec.querySelector('.glass-canvas');
+    const pane = sec.querySelector('.pane');
+    const resetBtn = sec.querySelector('[data-season-reset]');
+    const windowToggle = sec.querySelector('[data-toggle-window]');
 
-    app.setAttribute('data-season', seasonKey);
-    app.setAttribute('data-state', meta.surface);
-    app.setAttribute('data-motion', String(!paused));
-    document.documentElement.setAttribute('data-season', seasonKey);
-    document.documentElement.style.setProperty('--season-accent', meta.accent);
+    if (!sceneCfg || !canvas || !pane) return;
 
-    if (hintEl) hintEl.textContent = meta.hint;
+    let isVisible = seasonKey === 'spring'; // First section visible on load
+    let glass = null;
 
-    seasonButtons.forEach((btn) => {
-      const isMatch = btn.getAttribute('data-season') === seasonKey;
-      btn.setAttribute('aria-pressed', String(isMatch));
-    });
+    const syncPause = () => {
+      const shouldPause = globalPaused || !isVisible;
+      sec.setAttribute('data-motion', String(!shouldPause));
+      glass?.setPaused(shouldPause);
+    };
 
-    if (resetBtn) {
-      resetBtn.hidden = !(seasonKey === 'autumn' && !fallback);
-    }
-  }
-
-  function createRenderer() {
     try {
       glass = new Glass(
         canvas,
         pane,
-        seasons[currentSeason].surface,
-        paused,
+        sceneCfg.surface,
+        globalPaused || !isVisible,
         () => {
-          fallback = false;
-          app.setAttribute('data-static', 'false');
+          sec.setAttribute('data-static', 'false');
           canvas.setAttribute('data-ready', 'true');
-          syncUI(currentSeason);
         },
         () => {
-          fallback = true;
-          app.setAttribute('data-static', 'true');
+          sec.setAttribute('data-static', 'true');
           canvas.setAttribute('data-ready', 'false');
-          syncUI(currentSeason);
-        }
+        },
+        sceneCfg
       );
+      instances.set(sec, { glass, syncPause, setVisible: (v) => { isVisible = v; syncPause(); } });
     } catch (err) {
-      fallback = true;
-      app.setAttribute('data-static', 'true');
+      sec.setAttribute('data-static', 'true');
       canvas.setAttribute('data-ready', 'false');
-      syncUI(currentSeason);
-      console.warn('Glass renderer unavailable', err);
+      console.warn(`Glass renderer unavailable for ${seasonKey}`, err);
     }
-  }
 
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    glass?.dispose();
-    glass = null;
-    fallback = true;
-    app.setAttribute('data-static', 'true');
-    canvas.setAttribute('data-ready', 'false');
-    syncUI(currentSeason);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        glass?.reset();
+      });
+    }
+
+    if (windowToggle) {
+      windowToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isPeeking = sec.classList.toggle('window-peek');
+        windowToggle.setAttribute('aria-pressed', String(isPeeking));
+        const label = windowToggle.querySelector('.window-toggle-label');
+        if (label) {
+          label.textContent = isPeeking ? 'Show Content' : 'Focus Glass';
+        }
+      });
+    }
   });
 
-  canvas.addEventListener('webglcontextrestored', createRenderer);
+  // Pause off-screen WebGL 2 sections cleanly for 60fps performance
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        const record = instances.get(entry.target);
+        if (record) {
+          record.setVisible(entry.isIntersecting);
+        }
+        if (entry.isIntersecting) {
+          const seasonKey = entry.target.getAttribute('data-season');
+          const meta = seasons[seasonKey];
+          if (meta) {
+            document.documentElement.setAttribute('data-season', seasonKey);
+            document.documentElement.style.setProperty('--season-accent', meta.accent);
+          }
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  sections.forEach((sec) => observer.observe(sec));
 
   media.addEventListener('change', (e) => {
-    paused = !config.motion || e.matches;
-    app.setAttribute('data-motion', String(!paused));
-    glass?.setPaused(paused);
+    globalPaused = !config.motion || e.matches;
+    instances.forEach((rec) => rec.syncPause());
   });
 
-  seasonButtons.forEach((btn) => {
+  // Season quick-jump nav pills in the header/hero
+  document.querySelectorAll('[data-jump-season]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const nextSeason = btn.getAttribute('data-season');
-      if (!nextSeason || !seasons[nextSeason]) return;
-      if (nextSeason !== currentSeason) {
-        glass?.setState(seasons[nextSeason].surface);
-        syncUI(nextSeason);
-      } else if (nextSeason === 'autumn') {
-        glass?.reset();
-      }
+      const targetId = btn.getAttribute('data-jump-season');
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
     });
   });
 
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      glass?.reset();
-    });
-  }
-
-  syncUI(currentSeason);
-  createRenderer();
-  animateTextMotion(paused);
+  animateTextMotion(globalPaused);
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initFourSeasons);
+  document.addEventListener('DOMContentLoaded', initFourSeasonSections);
 } else {
-  initFourSeasons();
+  initFourSeasonSections();
 }

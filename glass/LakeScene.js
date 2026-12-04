@@ -2,7 +2,8 @@ import { config } from './config.js';
 import { field } from './fields.js';
 
 export class LakeScene {
-  constructor() {
+  constructor(imageUrl = config.scene.image) {
+    this.imageUrl = imageUrl;
     this.poster = new Image();
     this.composite = field();
   }
@@ -15,7 +16,7 @@ export class LakeScene {
       ready();
     };
     this.poster.onerror = failed;
-    this.poster.src = config.scene.image;
+    this.poster.src = this.imageUrl;
   }
 
   setView() {}
