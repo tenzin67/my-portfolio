@@ -197,7 +197,22 @@ function initFourSeasonSections() {
 
   // Pause off-screen WebGL 2 / canvas sections & cross-fade seamlessly
   const jumpButtons = Array.from(document.querySelectorAll('[data-jump-season]'));
+  const scrollPill = document.getElementById('season-scroll-pill');
+  const scrollLabel = document.getElementById('season-scroll-label');
 
+  function setActiveSeason(seasonKey, sectionId) {
+    const meta = seasons[seasonKey];
+    if (!meta) return;
+    document.documentElement.setAttribute('data-season', seasonKey);
+    document.documentElement.style.setProperty('--season-accent', meta.accent);
+    if (scrollPill) scrollPill.setAttribute('data-season', seasonKey);
+    if (scrollLabel) scrollLabel.textContent = meta.label;
+    jumpButtons.forEach((btn) => {
+      btn.classList.toggle('active', btn.getAttribute('data-jump-season') === sectionId);
+    });
+  }
+
+  // Visibility observer for particle/shader playback
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -206,25 +221,29 @@ function initFourSeasonSections() {
           record.setVisible(entry.isIntersecting);
         }
         entry.target.classList.toggle('is-in-view', entry.isIntersecting);
+      });
+    },
+    { threshold: 0.08 }
+  );
 
+  // Centered scroll observer for accurate season indicator pill updates
+  const activeSeasonObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           const seasonKey = entry.target.getAttribute('data-season');
-          const meta = seasons[seasonKey];
-          if (meta) {
-            document.documentElement.setAttribute('data-season', seasonKey);
-            document.documentElement.style.setProperty('--season-accent', meta.accent);
-          }
           const id = entry.target.getAttribute('id');
-          jumpButtons.forEach((btn) => {
-            btn.classList.toggle('active', btn.getAttribute('data-jump-season') === id);
-          });
+          setActiveSeason(seasonKey, id);
         }
       });
     },
-    { threshold: 0.12 }
+    { rootMargin: '-38% 0px -38% 0px' }
   );
 
-  sections.forEach((sec) => observer.observe(sec));
+  sections.forEach((sec) => {
+    observer.observe(sec);
+    activeSeasonObserver.observe(sec);
+  });
 
   // Subtle scroll-linked parallax depth across seasonal backdrops
   let parallaxRaf = 0;
