@@ -130,30 +130,73 @@
     </div>
   </header>
 
+  <!-- Main Four Seasons Interactive Glass Hero (WebGL 2) -->
+  <section id="season-hero" class="glass-app" data-season="summer" data-state="rain" data-motion="true" data-static="false" style="--scene: url('./assets/himalayan-lake.jpg'); --anchor: 47%;" aria-labelledby="hero-title">
+    <div class="backdrop" aria-hidden="true"></div>
+    <canvas id="season-canvas" class="glass-canvas" data-ready="false" aria-hidden="true"></canvas>
+    <div class="grading" aria-hidden="true"></div>
+    <div id="season-pane" class="pane" aria-hidden="true"></div>
+
+    <div class="season-lower">
+      <div class="season-meta-row">
+        <div class="hero-pill-badge season-pill-badge">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span>Full Stack Developer &amp; IT · Department of Home (CTA)</span>
+        </div>
+        <span id="season-hint" class="season-hint font-mono">Monsoon rain · Drag to wipe drops aside</span>
+      </div>
+
+      <h1 id="hero-title" class="season-title" data-text-motion="Tenzin Palgyal">Tenzin Palgyal</h1>
+      <p class="season-subtitle">
+        Engineering digital sovereignty, Tibetan linguistic tools, and resilient institutional systems for a diaspora without borders.
+      </p>
+
+      <div class="season-bottom">
+        <nav class="materials" aria-label="Four Seasons glass state">
+          <button type="button" data-season="spring" data-surface="mist" aria-pressed="false">
+            <span class="material-indicator" aria-hidden="true"></span>
+            <span data-text-motion="Spring">Spring</span>
+          </button>
+          <button type="button" data-season="summer" data-surface="rain" aria-pressed="true">
+            <span class="material-indicator" aria-hidden="true"></span>
+            <span data-text-motion="Summer">Summer</span>
+          </button>
+          <button type="button" data-season="autumn" data-surface="dust" aria-pressed="false">
+            <span class="material-indicator" aria-hidden="true"></span>
+            <span data-text-motion="Autumn">Autumn</span>
+          </button>
+          <button type="button" data-season="winter" data-surface="frost" aria-pressed="false">
+            <span class="material-indicator" aria-hidden="true"></span>
+            <span data-text-motion="Winter">Winter</span>
+          </button>
+        </nav>
+
+        <div class="season-controls-right">
+          <button type="button" id="season-reset-btn" class="season-reset" title="Reset surface" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 11a7 7 0 1 1 2 6m-2-6V5m0 6h6" />
+            </svg>
+            <span class="season-reset-label" data-text-motion="reset surface">reset surface</span>
+          </button>
+          <a href="#work" class="season-explore-pill">
+            <span data-text-motion="Explore Work">Explore Work</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <polyline points="19 12 12 19 5 12"></polyline>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Main Content Container -->
   <main id="main-content" class="layout-container">
 
-    <!-- HERO SECTION per A2 & B5 -->
-    <section class="hero-section" aria-labelledby="hero-title">
-      
-      <!-- Institutional Affiliation Badge -->
-      <div class="hero-pill-badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-        </svg>
-        <span>Full Stack Developer &amp; IT · Department of Home (CTA)</span>
-      </div>
-
-      <!-- Hero Heading with Left-to-Right Gradient (#FFFFFF -> #9B9B9B) per B5 -->
-      <h1 id="hero-title" class="heading-1 hero-heading">
-        Engineering digital sovereignty for a diaspora without borders
-      </h1>
-
-      <!-- Hero Subheading (Capped at 680px) per B5 -->
-      <p class="title-1 hero-subheading">
-        I build institutional web applications, cultural preservation software, and reliable IT infrastructure for the Central Tibetan Administration and global community systems.
-      </p>
-
+    <!-- Institutional Identity & Proof Signals -->
+    <section class="hero-section hero-section-compact" aria-label="Institutional Summary">
       <!-- Poetic Identity Card: "A village with no country" -->
       <div class="hero-identity-statement">
         <div class="identity-glyph" aria-hidden="true">
@@ -1208,8 +1251,10 @@
     </svg>
   </button>
 
-  <!-- Application Logic -->
+  <!-- Application Logic & GSAP + Four Seasons WebGL 2 Engine -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="glass/season-engine.js"></script>
 </body>
 </html>
 

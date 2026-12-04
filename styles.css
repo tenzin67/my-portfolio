@@ -336,8 +336,10 @@ body {
 
 /* Floating Navigation Bar per B7 */
 .nav-wrapper {
-  position: sticky;
+  position: fixed;
   top: var(--space-200);
+  left: 0;
+  right: 0;
   z-index: 100;
   display: flex;
   justify-content: center;
@@ -1870,6 +1872,9 @@ body {
   .skip-link,
   .nav-mobile-drawer,
   .back-to-top,
+  .glass-app .pane,
+  .glass-app .materials,
+  .glass-app .season-controls-right,
   .modal-overlay {
     display: none !important;
   }
@@ -1884,7 +1889,356 @@ body {
     border: 1px solid #E5E5E5 !important;
     page-break-inside: avoid;
   }
-
-
 }
+
+/* ==========================================================================
+   FOUR SEASONS WEBGL 2 GLASS HERO (Waterline Architecture)
+   ========================================================================== */
+:root {
+  --season-accent: #38BDF8;
+}
+
+.glass-app {
+  --inset: max(24px, calc(100vw / 24 + 10px));
+  --stroke: rgba(250, 252, 245, 0.35);
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 440px;
+  color: #fbfbf9;
+  background: #0d141a;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.backdrop,
+.glass-canvas,
+.grading,
+.pane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.backdrop {
+  background: #131c24 var(--scene) var(--anchor) center / cover no-repeat;
+}
+
+.glass-canvas {
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.glass-canvas[data-ready="true"] {
+  opacity: 1;
+}
+
+.grading {
+  pointer-events: none;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(10, 16, 22, 0.65) 140px,
+    rgba(14, 22, 29, 0.22) 280px,
+    transparent 380px
+  );
+}
+
+.pane {
+  touch-action: none;
+  cursor: crosshair;
+  z-index: 2;
+}
+
+[data-static="true"] .pane {
+  cursor: default;
+}
+
+.pane[data-contact="true"] {
+  cursor: none;
+}
+
+.pane[data-contact="true"]::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  top: var(--point-y);
+  left: var(--point-x);
+  translate: -50% -50%;
+  border: 1px solid #fcfcf8;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(48, 62, 56, 0.63);
+  pointer-events: none;
+}
+
+.season-lower {
+  position: absolute;
+  left: max(var(--inset), env(safe-area-inset-left));
+  right: max(var(--inset), env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: grid;
+  row-gap: 12px;
+  pointer-events: none;
+}
+
+.season-lower a,
+.season-lower button {
+  pointer-events: auto;
+}
+
+.season-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.season-pill-badge {
+  margin-bottom: 0 !important;
+  background: rgba(16, 24, 32, 0.72) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.season-hint {
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: rgba(251, 251, 249, 0.8);
+  background: rgba(16, 24, 32, 0.68);
+  border: 1px solid rgba(250, 252, 245, 0.2);
+  padding: 5px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.season-title {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(36px, 5vw, 56px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35);
+}
+
+.season-subtitle {
+  max-width: 640px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(229, 232, 233, 0.9);
+  margin: 0 0 4px 0;
+}
+
+.text-motion-word,
+.text-motion-letter {
+  display: inline-block;
+}
+
+.text-motion-word {
+  white-space: nowrap;
+}
+
+.season-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--stroke);
+}
+
+.materials {
+  display: flex;
+  gap: 10px;
+  width: min(66.666%, 560px);
+}
+
+.materials button {
+  flex: 1;
+  min-height: 48px;
+  margin-top: -1px;
+  padding: 6px 12px 0 0;
+  border: 0;
+  border-top: 2px solid transparent;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e5e8e9;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  transition: color 0.18s ease, border-color 0.25s ease;
+}
+
+.materials button[aria-pressed="true"] {
+  border-top-color: var(--season-accent);
+  color: #ffffff;
+}
+
+.materials button:hover {
+  color: #ffffff;
+}
+
+.material-indicator {
+  border: 1px solid rgba(244, 245, 240, 0.7);
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+[aria-pressed="true"] .material-indicator {
+  background: var(--season-accent);
+  border-color: var(--season-accent);
+  box-shadow: 0 0 10px var(--season-accent);
+}
+
+.season-controls-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.season-reset,
+.season-explore-pill {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(250, 252, 245, 0.5);
+  border-radius: 999px;
+  background: rgba(24, 33, 40, 0.72);
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.season-reset[hidden] {
+  display: none;
+}
+
+.season-reset svg,
+.season-explore-pill svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.season-reset:hover,
+.season-explore-pill:hover {
+  border-color: rgba(250, 252, 245, 0.85);
+  background: rgba(24, 33, 40, 0.9);
+  transform: translateY(-1px);
+}
+
+.hero-section-compact {
+  padding-top: var(--space-700) !important;
+}
+
+[data-motion="false"] *,
+[data-motion="false"] *::after {
+  transition: none !important;
+}
+
+@media (max-width: 760px) {
+  .glass-app {
+    --inset: 20px;
+  }
+
+  .season-lower {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    row-gap: 10px;
+  }
+
+  .season-title {
+    font-size: clamp(28px, 9.2vw, 42px);
+    line-height: 1.08;
+  }
+
+  .season-subtitle {
+    font-size: 14px;
+  }
+
+  .season-bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .materials {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .materials button {
+    min-width: 0;
+    padding-inline: 0;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .material-indicator {
+    width: 6px;
+    height: 6px;
+  }
+
+  .season-controls-right {
+    justify-content: flex-end;
+    margin-top: 0;
+  }
+
+  .season-reset {
+    width: 40px;
+    padding: 0;
+  }
+
+  .season-reset .season-reset-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 360px) {
+  .season-title {
+    font-size: 28px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 761px) {
+  .season-lower {
+    bottom: 8px;
+    row-gap: 8px;
+  }
+
+  .season-title {
+    font-size: 32px;
+    line-height: 40px;
+  }
+}
+
 
